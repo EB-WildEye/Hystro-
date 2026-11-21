@@ -75,3 +75,9 @@ test("text cells are right-aligned and wrapped", () => {
   assert.equal(cell.align, "right");
   assert.equal(cell.wrap, true);
 });
+
+test("stage columns have their stage colour in the header", () => {
+  assert.equal(data[0][1].backgroundColor, "#1769AA"); // reviewer 1 - entry
+  assert.equal(data[0][2].backgroundColor, "#C0480F"); // reviewer 1 - operative
+  assert.equal(data[0][0].backgroundColor, "#3D4F8F"); // case number keeps the default
+});

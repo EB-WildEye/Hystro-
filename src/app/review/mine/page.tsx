@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { RatingBadge } from "@/components/rating-badge";
+import { StageTag } from "@/components/stage-tag";
 import { requireRater } from "@/lib/dal";
 import { listDatasets } from "@/lib/datasets";
 import { isRating, isStage, STAGE_SHORT, STAGES, type Rating, type Stage } from "@/lib/labels";
@@ -15,7 +16,9 @@ function StageCell({ row, stage }: { row: Row; stage: Stage }) {
   const rating = row.ratings[stage] ?? null;
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="w-12 text-sm text-muted">{STAGE_SHORT[stage]}</span>
+      <span className="w-14">
+        <StageTag stage={stage} />
+      </span>
       {rating ? <RatingBadge value={rating} /> : <span className="text-sm text-muted">לא דורג</span>}
       <span className="flex items-center">
         <Link

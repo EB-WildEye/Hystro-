@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { AnalyticsView } from "@/components/analytics-view";
 import { RatingBadge } from "@/components/rating-badge";
+import { StageTag } from "@/components/stage-tag";
 import { DatasetTabs, NoDatasets } from "@/components/dataset-tabs";
 import { adminContext, loadAdminData } from "@/lib/admin-data";
-import { STAGE_SHORT, STAGES } from "@/lib/labels";
+import { STAGES } from "@/lib/labels";
 import { ADMIN_NAV } from "../nav";
 import { PrintButton } from "./print-button";
 
@@ -64,7 +65,9 @@ async function Report({ searchParams }: { searchParams: PageProps<"/admin/report
                   STAGES.filter((stage) => s.stages[stage].ambivalent).map((stage) => (
                     <tr key={`${s.case.id}-${stage}`} className="avoid-break">
                       <td className="px-3 py-1.5" dir="ltr">{s.case.case_number}</td>
-                      <td className="px-3 py-1.5">{STAGE_SHORT[stage]}</td>
+                      <td className="px-3 py-1.5">
+                        <StageTag stage={stage} />
+                      </td>
                       {reviewers.map((r) => (
                         <td key={r.id} className="px-3 py-1.5">
                           <RatingBadge value={s.stages[stage].bySlot[r.reviewer_slot - 1]} />

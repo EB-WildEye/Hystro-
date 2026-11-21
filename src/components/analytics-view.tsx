@@ -1,4 +1,5 @@
 import { RATING_LABEL, STAGE_TITLE, STAGES, type Rating } from "@/lib/labels";
+import { STAGE_CLASS } from "@/components/stage-tag";
 import { kappaBand, type Analytics, type StageAnalytics } from "@/lib/stats";
 
 const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "-");
@@ -30,8 +31,10 @@ function SplitBar({ counts, options }: { counts: Record<Rating, number>; options
 
 function StageSection({ s, totalCases }: { s: StageAnalytics; totalCases: number }) {
   return (
-    <section className="avoid-break flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">{STAGE_TITLE[s.stage]}</h2>
+    <section
+      className={`avoid-break flex flex-col gap-4 rounded-2xl border border-t-8 border-line bg-surface p-5 ${STAGE_CLASS[s.stage].border}`}
+    >
+      <h2 className={`text-lg font-bold ${STAGE_CLASS[s.stage].text}`}>{STAGE_TITLE[s.stage]}</h2>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Tile label="דורגו ע״י כל המעריכים" value={s.complete} note={pct(s.complete, totalCases)} />

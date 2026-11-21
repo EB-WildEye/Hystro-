@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { RatingBadge } from "@/components/rating-badge";
+import { StageTag } from "@/components/stage-tag";
 import { DatasetTabs, NoDatasets } from "@/components/dataset-tabs";
 import { adminContext, loadTesterData } from "@/lib/admin-data";
-import { STAGE_SHORT, STAGES } from "@/lib/labels";
+import { STAGES } from "@/lib/labels";
 import { ADMIN_NAV } from "../nav";
 
 // Ratings by test accounts. They are kept out of the dashboard, the cases
@@ -57,7 +58,7 @@ async function Testers({ searchParams }: { searchParams: PageProps<"/admin/teste
                         key={`${t.id}-${stage}`}
                         className={`px-3 pb-2 text-start font-normal ${stage === "entry" ? "border-s border-line" : ""}`}
                       >
-                        {STAGE_SHORT[stage]}
+                        <StageTag stage={stage} />
                       </th>
                     )),
                   )}

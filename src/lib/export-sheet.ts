@@ -1,5 +1,5 @@
 import type { CellObject } from "write-excel-file/node";
-import { RATING_LABEL, STAGE_SHORT, STAGES, type Rating } from "./labels.ts";
+import { RATING_LABEL, STAGE_SHORT, STAGES, type Rating, type Stage } from "./labels.ts";
 import type { CaseSummary, Reviewer } from "./stats.ts";
 
 // Builds the admin export: one row per case with every reviewer's rating for
@@ -22,6 +22,8 @@ const COLORS = {
   notApplicable: "#5B6275",
   notApplicableBg: "#EEF0F4",
   disputedBg: "#FBF3DC",
+  // Same stage colours as the app: blue = entry, orange = operative.
+  stageHeaderBg: { entry: "#1769AA", operative: "#C0480F" } as Record<Stage, string>,
 };
 
 const base: Cell = { alignVertical: "top", wrap: true, borderColor: COLORS.line, borderStyle: "thin" };
@@ -72,13 +74,17 @@ export function buildExportSheet(
   const sorted = [...reviewers].sort((a, b) => a.reviewer_slot - b.reviewer_slot);
   const names = attributeNames(attributes);
 
-  const columns = [
+  const columns: { header: string; width: number; stage?: Stage }[] = [
     { header: "מספר מטופלת", width: 10 },
     ...sorted.flatMap((r) =>
-      STAGES.map((stage) => ({ header: `מעריך ${r.reviewer_slot} - ${r.display_name} - ${STAGE_SHORT[stage]}`, width: 15 })),
+      STAGES.map((stage) => ({
+        header: `מעריך ${r.reviewer_slot} - ${r.display_name} - ${STAGE_SHORT[stage]}`,
+        width: 15,
+        stage,
+      })),
     ),
-    ...STAGES.map((stage) => ({ header: `הכרעת רוב - ${STAGE_SHORT[stage]}`, width: 13 })),
-    ...STAGES.map((stage) => ({ header: `חילוקי דעות - ${STAGE_SHORT[stage]}`, width: 12 })),
+    ...STAGES.map((stage) => ({ header: `הכרעת רוב - ${STAGE_SHORT[stage]}`, width: 13, stage })),
+    ...STAGES.map((stage) => ({ header: `חילוקי דעות - ${STAGE_SHORT[stage]}`, width: 12, stage })),
     { header: "מספר דירוגים", width: 11 },
     { header: "קבלה", width: 70 },
     { header: "ממצאי אולטרסאונד שהוצגו למדרגים", width: 45 },
@@ -89,7 +95,7 @@ export function buildExportSheet(
     text(c.header, {
       fontWeight: "bold",
       textColor: COLORS.headerText,
-      backgroundColor: COLORS.headerBg,
+      backgroundColor: c.stage ? COLORS.stageHeaderBg[c.stage] : COLORS.headerBg,
       alignVertical: "center",
       height: 36,
     }),

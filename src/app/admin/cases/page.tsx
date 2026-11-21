@@ -2,9 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { RatingBadge } from "@/components/rating-badge";
+import { StageTag } from "@/components/stage-tag";
 import { DatasetTabs, NoDatasets } from "@/components/dataset-tabs";
 import { adminContext, loadAdminData } from "@/lib/admin-data";
-import { STAGE_SHORT, STAGES } from "@/lib/labels";
+import { STAGES } from "@/lib/labels";
 import type { CaseSummary } from "@/lib/stats";
 import { ADMIN_NAV } from "../nav";
 
@@ -77,7 +78,7 @@ async function CasesTable({ searchParams }: { searchParams: PageProps<"/admin/ca
                 {[...reviewers.map((r) => r.id), "majority"].flatMap((key) =>
                   STAGES.map((stage) => (
                     <th key={`${key}-${stage}`} className={`px-3 pb-2 text-start font-normal ${stage === "entry" ? "border-s border-line" : ""}`}>
-                      {STAGE_SHORT[stage]}
+                      <StageTag stage={stage} />
                     </th>
                   )),
                 )}

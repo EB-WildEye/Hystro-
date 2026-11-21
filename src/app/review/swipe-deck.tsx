@@ -9,6 +9,7 @@ import {
   type Rating,
   type Stage,
 } from "@/lib/labels";
+import { STAGE_CLASS } from "@/components/stage-tag";
 import { rateCase, skipCase } from "./actions";
 import { RemoveRating } from "./remove-rating";
 
@@ -46,6 +47,7 @@ export function SwipeDeck({
   const start = useRef<{ x: number; y: number; id: number; axis: "x" | "y" | null } | null>(null);
   const busy = pending || leaving !== null;
   const offersNotApplicable = STAGE_OPTIONS[stage].includes("not_applicable");
+  const stageClass = STAGE_CLASS[stage];
 
   function choose(choice: Choice) {
     if (busy) return;
@@ -153,7 +155,7 @@ export function SwipeDeck({
             opacity: leaving ? 0 : 1,
             touchAction: "pan-y",
           }}
-          className={`swipe-card absolute inset-0 flex flex-col overflow-hidden rounded-[28px] bg-surface shadow-card ${
+          className={`swipe-card absolute inset-0 flex flex-col overflow-hidden rounded-[28px] border-t-8 bg-surface shadow-card ${stageClass.border} ${
             dragging ? "cursor-grabbing select-none" : "cursor-grab swipe-card-settle"
           }`}
         >
@@ -171,7 +173,7 @@ export function SwipeDeck({
                 </div>
               )}
             </div>
-            <p className="mt-1 text-sm font-semibold text-accent">
+            <p className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-semibold ${stageClass.soft} ${stageClass.text}`}>
               {stage === "entry" ? "שלב 1 מתוך 2" : "שלב 2 מתוך 2"} · {STAGE_TITLE[stage]}
             </p>
           </header>
@@ -212,7 +214,7 @@ export function SwipeDeck({
         </article>
       </div>
 
-      <p className="w-full max-w-2xl text-center font-semibold">{STAGE_QUESTION[stage]}</p>
+      <p className={`w-full max-w-2xl text-center font-semibold ${stageClass.text}`}>{STAGE_QUESTION[stage]}</p>
 
       {failed && (
         <p role="alert" className="text-sm font-semibold text-danger">
