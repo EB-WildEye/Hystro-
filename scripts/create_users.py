@@ -4,9 +4,10 @@ Reviewer slots left empty in scripts/.env are skipped, so accounts can be
 added one at a time.
 
 Each person signs in with their email address and a password. A new account
-gets a random password, printed once at the end of the run: send each person
-their own, privately. Passwords are not stored or logged anywhere else, and
-existing accounts keep theirs unless asked:
+gets a random password. Passwords are never printed: they are added to
+scripts/passwords.txt (git-ignored), with a ready message for each person.
+Send each person their own, privately, then delete the file. Existing
+accounts keep their password unless asked:
 
   python scripts/create_users.py                         # add or update accounts
   python scripts/create_users.py --reset-password EMAIL  # new password for one person
@@ -19,8 +20,13 @@ slot) is updated.
 import argparse
 import os
 import secrets
+from datetime import datetime
+from pathlib import Path
 
 from common import admin_client, env
+
+PASSWORDS_FILE = Path(__file__).resolve().parent / "passwords.txt"
+LOGIN_URL = os.environ.get("SITE_URL", "https://hystro.onrender.com").rstrip("/") + "/login"
 
 # No look-alike characters (0/O, 1/l/I), so a password read off a message
 # types correctly. 12 characters from 55 is about 69 bits.
@@ -30,6 +36,27 @@ ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 def new_password() -> str:
     chars = "".join(secrets.choice(ALPHABET) for _ in range(12))
     return "-".join(chars[i : i + 4] for i in range(0, 12, 4))
+
+
+def save_passwords(entries: list[tuple[str, str, str]]) -> None:
+    """Append a ready-to-send message per person. Never printed to the screen."""
+    blocks = [f"===== {datetime.now():%Y-%m-%d %H:%M} ====="]
+    for name, email, password in entries:
+        blocks.append(
+            f"--- {name} <{email}> ---\n"
+            "שלום,\n"
+            "פרטי הכניסה למערכת דירוג ההיסטרוסקופיה:\n"
+            f"כתובת: {LOGIN_URL}\n"
+            f"שם משתמש: {email}\n"
+            f"סיסמה: {password}\n"
+            "את הסיסמה כדאי לשמור אצלך ולא להעביר לאחרים."
+        )
+    with PASSWORDS_FILE.open("a", encoding="utf-8") as f:
+        f.write("\n\n".join(blocks) + "\n\n")
+    try:
+        PASSWORDS_FILE.chmod(0o600)
+    except OSError:
+        pass  # not supported everywhere (Windows); the file stays local either way
 
 
 def find_user_id(client, email: str) -> str | None:
@@ -104,7 +131,7 @@ def main() -> None:
     if reset_one and reset_one not in emails:
         raise SystemExit(f"{args.reset_password} is not listed in scripts/.env.")
 
-    passwords: list[tuple[str, str]] = []
+    passwords: list[tuple[str, str, str]] = []
     for role, slot, email, name in people:
         reset = args.reset_passwords or email.lower() == reset_one
         user_id, password = ensure_user(client, email, reset)
@@ -114,12 +141,15 @@ def main() -> None:
         label = f"reviewer {slot}" if role == "reviewer" else role
         print(f"OK  {label}: {name}" + ("  (new password)" if password else ""))
         if password:
-            passwords.append((email, password))
+            passwords.append((name, email, password))
 
     if passwords:
-        print("\nNew passwords. Send each person their own, privately. They are shown only now:")
-        for email, password in passwords:
-            print(f"  {email}  {password}")
+        save_passwords(passwords)
+        print(
+            f"\nNew passwords for {len(passwords)} people were added to {PASSWORDS_FILE}"
+            " (not shown here). Open it, send each person their own message privately,"
+            " then delete the file."
+        )
     print("\nDone. Users sign in at /login with their email address and password.")
 
 

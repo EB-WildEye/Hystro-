@@ -60,7 +60,7 @@ python scripts/create_users.py
 
 It reads the accounts from `scripts/.env`: `ADMIN_EMAIL` is the first admin, `ADMIN_2` .. `ADMIN_5` add more admins, `REVIEWER_1` .. `REVIEWER_3` are the study's reviewers, and `TESTER_1` .. `TESTER_5` are test accounts. Testers rate exactly like reviewers, but their ratings stay out of the dashboard, cases table, report and Excel export; the admin sees them on the **בדיקות** page. Fill in a slot and run it again to add someone; existing accounts are kept.
 
-Sign-in is by email and password. A new account gets a random password, printed once at the end of the run and not stored anywhere: send each person their own, privately. Existing accounts keep their password. `--reset-password EMAIL` gives one person a new password (for a forgotten one), and `--reset-passwords` gives everyone listed a new one. Run it yourself in a terminal, so the passwords are not shown to anyone else.
+Sign-in is by email and password. A new account gets a random password. Passwords are never printed: the script adds them to `scripts/passwords.txt` (git-ignored) with a ready message for each person. Send each person their own privately, then delete the file. Existing accounts keep their password. `--reset-password EMAIL` gives one person a new password (for a forgotten one), and `--reset-passwords` gives everyone listed a new one.
 
 Cases are uploaded by the admin in the app, on the **קבצים** page (see below).
 
