@@ -3,16 +3,33 @@
 Reviewer slots left empty in scripts/.env are skipped, so accounts can be
 added one at a time.
 
-Accounts are created pre-confirmed, so each person signs in with a magic link
-sent to their address. Re-running is safe: existing users are reused and their
-profile (name, role, slot) is updated.
+Each person signs in with their email address and a password. A new account
+gets a random password, printed once at the end of the run: send each person
+their own, privately. Passwords are not stored or logged anywhere else, and
+existing accounts keep theirs unless asked:
 
-Usage:  python scripts/create_users.py
+  python scripts/create_users.py                         # add or update accounts
+  python scripts/create_users.py --reset-password EMAIL  # new password for one person
+  python scripts/create_users.py --reset-passwords       # new password for everyone listed
+
+Re-running is safe: existing users are reused and their profile (name, role,
+slot) is updated.
 """
 
+import argparse
 import os
+import secrets
 
 from common import admin_client, env
+
+# No look-alike characters (0/O, 1/l/I), so a password read off a message
+# types correctly. 12 characters from 55 is about 69 bits.
+ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def new_password() -> str:
+    chars = "".join(secrets.choice(ALPHABET) for _ in range(12))
+    return "-".join(chars[i : i + 4] for i in range(0, 12, 4))
 
 
 def find_user_id(client, email: str) -> str | None:
@@ -27,12 +44,18 @@ def find_user_id(client, email: str) -> str | None:
         page += 1
 
 
-def ensure_user(client, email: str) -> str:
+def ensure_user(client, email: str, reset: bool) -> tuple[str, str | None]:
+    """The user's id, and their new password if one was set."""
     user_id = find_user_id(client, email)
-    if user_id:
-        return user_id
-    res = client.auth.admin.create_user({"email": email, "email_confirm": True})
-    return res.user.id
+    if user_id is None:
+        password = new_password()
+        res = client.auth.admin.create_user({"email": email, "password": password, "email_confirm": True})
+        return res.user.id, password
+    if reset:
+        password = new_password()
+        client.auth.admin.update_user_by_id(user_id, {"password": password})
+        return user_id, password
+    return user_id, None
 
 
 EXTRA_ADMINS = range(2, 6)  # ADMIN_2_* .. ADMIN_5_*
@@ -51,6 +74,12 @@ def optional_person(prefix: str, label: str) -> tuple[str, str] | None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Create or update the accounts listed in scripts/.env.")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--reset-passwords", action="store_true", help="give everyone listed a new password")
+    group.add_argument("--reset-password", metavar="EMAIL", help="give one person a new password")
+    args = parser.parse_args()
+
     client = admin_client()
     people = [("admin", None, env("ADMIN_EMAIL"), env("ADMIN_NAME"))]
     for n in EXTRA_ADMINS:
@@ -71,16 +100,27 @@ def main() -> None:
     emails = [p[2].lower() for p in people]
     if len(set(emails)) != len(emails):
         raise SystemExit("Each account needs a different email address.")
+    reset_one = (args.reset_password or "").strip().lower()
+    if reset_one and reset_one not in emails:
+        raise SystemExit(f"{args.reset_password} is not listed in scripts/.env.")
 
+    passwords: list[tuple[str, str]] = []
     for role, slot, email, name in people:
-        user_id = ensure_user(client, email)
+        reset = args.reset_passwords or email.lower() == reset_one
+        user_id, password = ensure_user(client, email, reset)
         client.table("profiles").upsert(
             {"id": user_id, "display_name": name, "role": role, "reviewer_slot": slot}
         ).execute()
         label = f"reviewer {slot}" if role == "reviewer" else role
-        print(f"OK  {label}: {name}")
+        print(f"OK  {label}: {name}" + ("  (new password)" if password else ""))
+        if password:
+            passwords.append((email, password))
 
-    print("Done. Users sign in at /login with their email address.")
+    if passwords:
+        print("\nNew passwords. Send each person their own, privately. They are shown only now:")
+        for email, password in passwords:
+            print(f"  {email}  {password}")
+    print("\nDone. Users sign in at /login with their email address and password.")
 
 
 if __name__ == "__main__":

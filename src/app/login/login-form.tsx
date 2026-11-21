@@ -1,44 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+// Email and password. Accounts and passwords are created by the admin
+// script (sign-ups are off in Supabase), so there is no sign-up or reset
+// flow here: a forgotten password is reset by the admin.
 export function LoginForm() {
-  const linkError = useSearchParams().get("error") === "link";
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [password, setPassword] = useState("");
+  const [state, setState] = useState<"idle" | "signing-in" | "wrong" | "too-many" | "error">("idle");
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setState("sending");
-    const supabase = createClient();
-    // shouldCreateUser: false - only accounts created by the admin script can sign in.
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/auth/confirm`,
-      },
-    });
-    // The same message is shown either way, so the form does not reveal
-    // which addresses have accounts.
-    setState(error && error.status !== 422 && error.status !== 400 ? "error" : "sent");
+    setState("signing-in");
+    const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+    if (!error) {
+      router.replace("/");
+      router.refresh();
+      return;
+    }
+    // One message for a wrong email or a wrong password, so the form does
+    // not reveal which addresses have accounts.
+    setState(error.status === 400 ? "wrong" : error.status === 429 ? "too-many" : "error");
   }
 
-  if (state === "sent") {
-    return (
-      <p className="mt-6 rounded-lg bg-accent-soft p-4 text-accent">
-        אם הכתובת רשומה במערכת, נשלח אליה קישור כניסה. אפשר לסגור את הלשונית הזו.
-      </p>
-    );
-  }
+  const inputClass =
+    "rounded-lg border border-line bg-surface px-3 py-2 text-left outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft";
 
   return (
     <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3">
-      {linkError && (
-        <p className="rounded-lg bg-warn-soft p-3 text-sm text-warn">הקישור פג תוקף או כבר נוצל. אפשר לבקש קישור חדש.</p>
-      )}
       <label htmlFor="email" className="text-sm font-semibold">
         כתובת מייל
       </label>
@@ -47,19 +40,37 @@ export function LoginForm() {
         type="email"
         required
         dir="ltr"
-        autoComplete="email"
+        autoComplete="username"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="rounded-lg border border-line px-3 py-2 text-left outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft"
+        className={inputClass}
+      />
+      <label htmlFor="password" className="mt-1 text-sm font-semibold">
+        סיסמה
+      </label>
+      <input
+        id="password"
+        type="password"
+        required
+        dir="ltr"
+        autoComplete="current-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        className={inputClass}
       />
       <button
         type="submit"
-        disabled={state === "sending"}
+        disabled={state === "signing-in"}
         className="mt-2 rounded-lg bg-accent px-4 py-2.5 font-semibold text-on-accent disabled:opacity-60"
       >
-        {state === "sending" ? "שולח..." : "שליחת קישור כניסה"}
+        {state === "signing-in" ? "נכנס..." : "כניסה"}
       </button>
-      {state === "error" && <p className="text-sm text-danger">אירעה שגיאה. נסו שוב בעוד דקה.</p>}
+      <p role="alert" className="min-h-5 text-sm text-danger">
+        {state === "wrong" && "המייל או הסיסמה שגויים."}
+        {state === "too-many" && "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות."}
+        {state === "error" && "הכניסה נכשלה. בדקו את החיבור ונסו שוב."}
+      </p>
+      <p className="text-sm text-muted">שכחת את הסיסמה? פנו למנהלת המחקר והיא תשלח לך סיסמה חדשה.</p>
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // signed-out visitors to /login. This is an optimistic check only: every
 // page and route also verifies the user and role on the server (see lib/dal.ts),
 // and the database enforces access with Row Level Security.
-const PUBLIC_PATHS = ["/login", "/auth/confirm"];
+const PUBLIC_PATHS = ["/login"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
