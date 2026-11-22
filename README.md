@@ -36,7 +36,7 @@ The `.example` files show the variable names. The admission texts must be **de-i
 
 1. Create a project in an **EU region** (for example Frankfurt).
 2. **SQL Editor** → paste and run each file in `supabase/migrations/`, in order.
-3. **Authentication → Sign In / Providers**: turn off *Allow new users to sign up*. Keep Email enabled, and in its settings turn on *Require current password when updating* and set *Minimum password length* to 12 (the same minimum as `src/lib/password-rules.ts`).
+3. **Authentication → Sign In / Providers**: turn off *Allow new users to sign up*. Keep Email enabled, and in its settings turn on *Require current password when updating* and keep *Minimum password length* at 6 (the same minimum as `src/lib/password-rules.ts`).
 4. **Authentication → URL Configuration**: set *Site URL* to your Render URL, and add `http://localhost:3000/**` and `https://<your-app>.onrender.com/**` to *Redirect URLs*.
 5. **Project Settings → API Keys**: copy the *publishable* key and the *secret* key.
 
@@ -60,7 +60,7 @@ python scripts/create_users.py
 
 It reads the accounts from `scripts/.env`: `ADMIN_EMAIL` is the first admin, `ADMIN_2` .. `ADMIN_5` add more admins, `REVIEWER_1` .. `REVIEWER_3` are the study's reviewers, and `TESTER_1` .. `TESTER_5` are test accounts. Testers rate exactly like reviewers, but their ratings stay out of the dashboard, cases table, report and Excel export; the admin sees them on the **בדיקות** page. Fill in a slot and run it again to add someone; existing accounts are kept.
 
-Sign-in is by email and password. A new account gets a random password. Passwords are never printed: the script adds them to `scripts/passwords.txt` (git-ignored) with a ready message for each person. Send each person their own privately, then delete the file. Existing accounts keep their password. `--reset-password EMAIL` gives one person a new password (for a forgotten one), and `--reset-passwords` gives everyone listed a new one. After signing in, anyone can pick their own password on the **שינוי סיסמה** page (current password required, at least 12 characters); until they do, a banner suggests it.
+Sign-in is by email and password. A new account gets a random password. Passwords are never printed: the script adds them to `scripts/passwords.txt` (git-ignored) with a ready message for each person. Send each person their own privately, then delete the file. Existing accounts keep their password. `--reset-password EMAIL` gives one person a new password (for a forgotten one), and `--reset-passwords` gives everyone listed a new one. After signing in, anyone can pick their own password on the **שינוי סיסמה** page (current password required, at least 6 characters); until they do, a banner suggests it.
 
 Cases are uploaded by the admin in the app, on the **קבצים** page (see below).
 
