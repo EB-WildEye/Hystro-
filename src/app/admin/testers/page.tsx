@@ -5,13 +5,12 @@ import { StageTag } from "@/components/stage-tag";
 import { DatasetTabs, NoDatasets } from "@/components/dataset-tabs";
 import { adminContext, loadTesterData } from "@/lib/admin-data";
 import { STAGES } from "@/lib/labels";
-import { ADMIN_NAV } from "../nav";
 
 // Ratings by test accounts. They are kept out of the dashboard, the cases
 // table, the report and the Excel export, which hold the study data only.
 async function Testers({ searchParams }: { searchParams: PageProps<"/admin/testers">["searchParams"] }) {
   const { profile, datasets, dataset } = await adminContext((await searchParams).dataset);
-  const header = <Header title="ניהול - דירוג היסטרוסקופיה" nav={ADMIN_NAV} userName={profile.display_name} />;
+  const header = <Header profile={profile} />;
   if (!dataset) {
     return (
       <>

@@ -7,7 +7,6 @@ import { requireRater } from "@/lib/dal";
 import { listDatasets } from "@/lib/datasets";
 import { isRating, isStage, STAGE_SHORT, STAGES, type Rating, type Stage } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
-import { REVIEW_NAV } from "../nav";
 import { RemoveRating } from "../remove-rating";
 
 type Row = { id: number; caseNumber: string; sortOrder: number; ratings: Partial<Record<Stage, Rating>> };
@@ -64,7 +63,7 @@ async function MyRatings() {
 
   return (
     <>
-      <Header title="דירוג היסטרוסקופיה" nav={REVIEW_NAV} userName={profile.display_name} tester={profile.role === "tester"} />
+      <Header profile={profile} />
       <main className="mx-auto w-full max-w-3xl px-4 py-6">
         <h1 className="text-xl font-bold">הדירוגים שלי ({total})</h1>
         <p className="mt-1 text-sm text-muted">

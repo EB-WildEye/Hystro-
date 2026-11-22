@@ -76,11 +76,14 @@ def ensure_user(client, email: str, reset: bool) -> tuple[str, str | None]:
     user_id = find_user_id(client, email)
     if user_id is None:
         password = new_password()
-        res = client.auth.admin.create_user({"email": email, "password": password, "email_confirm": True})
+        res = client.auth.admin.create_user(
+            {"email": email, "password": password, "email_confirm": True, "user_metadata": {"own_password": False}}
+        )
         return res.user.id, password
     if reset:
         password = new_password()
-        client.auth.admin.update_user_by_id(user_id, {"password": password})
+        # own_password: False brings back the in-app reminder to pick one's own.
+        client.auth.admin.update_user_by_id(user_id, {"password": password, "user_metadata": {"own_password": False}})
         return user_id, password
     return user_id, None
 

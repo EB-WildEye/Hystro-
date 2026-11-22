@@ -7,7 +7,6 @@ import { DatasetTabs, NoDatasets } from "@/components/dataset-tabs";
 import { adminContext, loadAdminData } from "@/lib/admin-data";
 import { STAGES } from "@/lib/labels";
 import type { CaseSummary } from "@/lib/stats";
-import { ADMIN_NAV } from "../nav";
 
 const FILTERS = {
   all: { label: "הכל", test: () => true },
@@ -21,7 +20,7 @@ type FilterKey = keyof typeof FILTERS;
 async function CasesTable({ searchParams }: { searchParams: PageProps<"/admin/cases">["searchParams"] }) {
   const params = await searchParams;
   const { profile, datasets, dataset } = await adminContext(params.dataset);
-  const header = <Header title="ניהול - דירוג היסטרוסקופיה" nav={ADMIN_NAV} userName={profile.display_name} />;
+  const header = <Header profile={profile} />;
   if (!dataset) {
     return (
       <>

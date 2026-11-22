@@ -5,11 +5,10 @@ import { AnalyticsView } from "@/components/analytics-view";
 import { DatasetTabs, NoDatasets } from "@/components/dataset-tabs";
 import { adminContext, loadAdminData } from "@/lib/admin-data";
 import { RenameDataset } from "./files/rename-dataset";
-import { ADMIN_NAV } from "./nav";
 
 async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const { profile, datasets, dataset } = await adminContext((await searchParams).dataset);
-  const header = <Header title="ניהול - דירוג היסטרוסקופיה" nav={ADMIN_NAV} userName={profile.display_name} />;
+  const header = <Header profile={profile} />;
   if (!dataset) {
     return (
       <>

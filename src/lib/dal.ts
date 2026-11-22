@@ -8,6 +8,9 @@ export type Profile = {
   display_name: string;
   role: "admin" | "reviewer" | "tester";
   reviewer_slot: number | null;
+  // False until the user picks their own password. The admin script sets it
+  // to false with every password it hands out.
+  own_password: boolean;
 };
 
 // Data Access Layer: the single place that verifies who is signed in.
@@ -23,8 +26,17 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     .select("id, display_name, role, reviewer_slot")
     .eq("id", userId)
     .maybeSingle();
-  return (profile as Profile | null) ?? null;
+  if (!profile) return null;
+  const metadata = data.claims.user_metadata as { own_password?: unknown } | undefined;
+  return { ...(profile as Omit<Profile, "own_password">), own_password: metadata?.own_password === true };
 });
+
+// Any signed-in user with a profile (admin, reviewer or tester).
+export async function requireProfile(): Promise<Profile> {
+  const profile = await getProfile();
+  if (!profile) redirect("/login");
+  return profile;
+}
 
 // Reviewers and testers rate. A tester's ratings stay out of the study data
 // (it is read by reviewer slot); the admin sees them on the testers page.

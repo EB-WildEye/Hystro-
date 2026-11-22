@@ -4,7 +4,6 @@ import { Header } from "@/components/header";
 import { requireAdmin } from "@/lib/dal";
 import { listDatasets } from "@/lib/datasets";
 import { createClient } from "@/lib/supabase/server";
-import { ADMIN_NAV } from "../nav";
 import { DeleteDataset } from "./delete-dataset";
 import { RenameDataset } from "./rename-dataset";
 import { UploadForm } from "./upload-form";
@@ -26,7 +25,7 @@ async function Files() {
 
   return (
     <>
-      <Header title="ניהול - דירוג היסטרוסקופיה" nav={ADMIN_NAV} userName={profile.display_name} />
+      <Header profile={profile} />
       <main className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[1fr_24rem]">
         <section>
           <h1 className="text-2xl font-bold">קבצים</h1>
